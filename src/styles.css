@@ -220,6 +220,9 @@ html, body { height: 100%; font-family: var(--sans); background: var(--body-bg);
 .form-row { margin-bottom: 16px; }
 .char-count { font-size: 11px; color: var(--muted); text-align: right; margin-top: 3px; }
 .success-banner { background: var(--sage); border: 1px solid #C8DDD5; border-radius: var(--radius); padding: 16px 20px; font-size: 13px; color: var(--green2); display: none; }
+.form-hint { font-size: 11px; color: var(--muted); margin: 8px 0 14px; }
+.success-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.success-actions a.btn { text-decoration: none; }
 
 /* ── Search ─────────────────────────────────────────── */
 .search-bar-wrap {

@@ -8,6 +8,9 @@ import matchesRaw from '../data/matches.json'
 // ─── Config injected at build time via vite.config.js define ─────────────────
 const PROXY_URL = __PROXY_URL__
 
+// Visitor requests from the "Submit a Request" form are addressed here
+const CONTACT_EMAIL = 'lelandsllc@outlook.com'
+
 // ─── Security helpers ─────────────────────────────────────────────────────────
 function esc(str) {
   const d = document.createElement('div')
@@ -549,7 +552,7 @@ function renderRequests(el) {
   el.innerHTML = `
     <div class="req-form">
       <h3>Submit a request</h3>
-      <p>Ask our team for a custom match report, a warm introduction, or a curated shortlist for your organization.</p>
+      <p>Ask our team for a custom match report, a warm introduction, or a curated shortlist for your organization. You can also email us at <a href="mailto:${CONTACT_EMAIL}" class="link-btn">${CONTACT_EMAIL}</a>.</p>
       <div class="form-row"><div class="field-label">Your organization</div><input class="field-input" id="req-org" type="text" maxlength="120" placeholder="Organization name"></div>
       <div class="form-row">
         <div class="field-label">Request type</div>
@@ -576,24 +579,53 @@ function renderRequests(el) {
       </div>
       <div class="form-row"><div class="field-label">Contact email</div><input class="field-input" id="req-email" type="email" maxlength="120" placeholder="you@organization.org"></div>
       <button class="btn btn-primary" id="submit-req-btn">Submit request</button>
-      <div class="success-banner" id="req-success">✓ Request received. We'll follow up within 2 business days.</div>
+      <div class="form-hint">Submitting opens a pre-filled email in your email app. Press Send there to deliver it.</div>
+      <div class="success-banner" id="req-success">
+        <strong>One more step:</strong> press Send on the email draft to ${CONTACT_EMAIL}. We'll follow up within 2 business days of receiving it.
+        <div class="success-actions">
+          <span>No draft opened?</span>
+          <a class="btn btn-sm" id="req-mail-link" href="mailto:${CONTACT_EMAIL}">Open email draft</a>
+          <button class="btn btn-sm" id="req-copy-btn" type="button">⎘ Copy request text</button>
+        </div>
+      </div>
     </div>`
   document.getElementById('req-details').addEventListener('input', function() {
     this.nextElementSibling.textContent = this.value.length + '/800'
   })
+  let requestText = ''
   document.getElementById('submit-req-btn').addEventListener('click', () => {
-    const org     = sanitizeInput(document.getElementById('req-org').value, 120)
-    const type    = sanitizeInput(document.getElementById('req-type').value, 80)
-    const details = sanitizeInput(document.getElementById('req-details').value, 800)
-    const email   = sanitizeInput(document.getElementById('req-email').value, 120)
+    // Values only go into a URL-encoded mailto link and the clipboard, so they are
+    // trimmed rather than stripped, which keeps apostrophes and quotes intact
+    const field = (id, maxLen) => document.getElementById(id).value.trim().slice(0, maxLen)
+    const org     = field('req-org', 120)
+    const type    = field('req-type', 80)
+    const cause   = field('req-cause', 80)
+    const details = field('req-details', 800)
+    const email   = field('req-email', 120)
     if (!org)                         { showToast('Please enter your organization name.'); return }
     if (!type)                        { showToast('Please select a request type.'); return }
     if (!details || details.length<10){ showToast('Please add more detail about your request.'); return }
     if (!email || !email.includes('@')){ showToast('Please enter a valid email address.'); return }
-    // In production POST to your backend API
-    console.info('[PhilConnect] Request:', { org, type, details, email, user: SESSION?.email })
+    const subject = `Philanthropy Connect request: ${type} (${org})`
+    const body = [
+      `Organization: ${org}`,
+      `Request type: ${type}`,
+      `Cause area: ${cause ? causeName(cause) : 'Not specified'}`,
+      `Contact email: ${email}`,
+      '',
+      'Details:',
+      details
+    ].join('\r\n')
+    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+    requestText = `To: ${CONTACT_EMAIL}\r\nSubject: ${subject}\r\n\r\n${body}`
+    document.getElementById('req-mail-link').href = mailto
     document.getElementById('req-success').style.display = 'block'
-    showToast('Request submitted!')
+    window.location.href = mailto
+  })
+  document.getElementById('req-copy-btn').addEventListener('click', () => {
+    navigator.clipboard.writeText(requestText)
+      .then(() => showToast('Request copied. Paste it into an email to ' + CONTACT_EMAIL + '.'))
+      .catch(() => showToast('Could not copy. Please email ' + CONTACT_EMAIL + '.'))
   })
 }
 
