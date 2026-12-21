@@ -1,111 +1,79 @@
 # Philanthropy Connect
 
-A funding intelligence platform for grant-seekers.
+Grant and donor matching for nonprofits, schools and researchers. A static site built
+with Vite and plain JavaScript, hosted on Netlify. There is no server, database, login
+or API key.
 
 ## Local development
 
 ```bash
 npm install
 npm run dev          # → http://localhost:5173
+npm run build        # static site in dist/
+npm run preview      # serve dist/ locally
 ```
 
-## CI/CD
+Netlify runs `npm run build` and publishes `dist/` on every push to `main`.
 
-Push to `main` → GitHub Actions builds and deploys to GitHub Pages automatically.
+## How pages are built
 
-## Setup checklist
+`scripts/site-plugin.js` is a Vite plugin. It renders every page to full HTML from the
+JSON in `data/`, using `index.html` as the template, then writes `sitemap.xml`,
+`robots.txt` and `404.html`. `src/main.js` adds search, voice, filters and the other
+tools on top of that HTML.
 
-1. **Enable GitHub Pages** in repo Settings → Pages → Source: "GitHub Actions"
-2. **Add secret**: Settings → Secrets → `VITE_PROXY_URL` = your Anthropic proxy URL
-3. **Update `vite.config.js`** `base` if your repo is not at the root domain
-4. **Update `index.html`** CSP `connect-src` to your proxy domain
+| Path | Page |
+|---|---|
+| `/`, `/opportunities/`, `/why-you-might-match/` | Home and searchable listings |
+| `/opportunities/<title>/` | One per open opportunity |
+| `/causes/`, `/causes/<slug>/` | One per cause in `causes.json` |
+| `/questions/`, `/<category>/<question>/` | Funding questions (`src/lib/content.js`) |
+| `/shortlist/`, `/letter-of-inquiry/`, `/submit-request/` | Applicant tools |
 
-## Data updates
+Cause pages with no open listing or update carry `noindex` and are left out of the
+sitemap until they have something to show.
 
-Edit any file in `/data/*.json` and push to `main` — the pipeline rebuilds automatically.
-No code changes needed.
+**Site address:** `SITE_URL` in `src/lib/site.js` drives canonical links, the sitemap,
+`robots.txt` and structured data. Change it there if you add a custom domain.
 
-A scheduled task refreshes `data/opportunities.json` every two weeks with newly
-published open funding opportunities (see `data/opportunities.json` schema below
-for the `deadline` field it relies on).
+**Rebuilds:** pages are rendered at build time. The browser hides anything that has
+expired since, but search engines see the last build, so rebuild at least weekly (any
+push to `main`, or a Netlify build hook).
 
-### Opportunity deadlines & visibility
+## Data
 
-Each entry in `data/opportunities.json` may include a `deadline` field:
+| File | Contents |
+|---|---|
+| `opportunities.json` | Open funding sources only. One record per line. |
+| `signals.json` | Funder updates: open calls and announced future windows |
+| `matches.json` | Funder and opportunity pairs (kept for the scheduled update; not shown on the site) |
+| `causes.json` | Cause areas (`slug`, `name`, `featured`) |
+| `archive.json` | Records removed from the site, with the reason. Not imported by anything. |
 
-- `"deadline": "2026-08-21"` (a `YYYY-MM-DD` date) — the opportunity is shown on
-  the Open Opportunities page, in search, and in the outreach picker only while
-  that date is today or in the future. Once the date passes, it's automatically
-  hidden — no manual removal needed.
-- `"deadline": null`, `"deadline": "Rolling deadline"`, `"deadline": "Continuous"`,
-  or the field omitted entirely — always shown, since there's no hard cutoff.
+`opportunities.json` fields: `id`, `title`, `org`, `cause`, `type`, `amount` (largest
+award to one applicant, or `null`), `location`, `url`, `desc`, `deadline`
+(`YYYY-MM-DD`, `"Rolling deadline"` or `null`), plus:
 
-This filtering happens in `src/main.js` (`isOpenByDeadline`), so expired entries
-can stay in the JSON file for historical reference without cluttering the UI —
-though the biweekly update also prunes opportunities that have been closed for
-a while to keep the file tidy.
+| Field | Meaning |
+|---|---|
+| `eligibility` | Applicant types the funder says it accepts: `501(c)(3)`, `Fiscal Sponsor`, `Researcher`, `Higher Education`, `School`, `Government`, `Tribal`, `Community Group`, `For-profit`, `Social Enterprise`. `[]` if not stated. |
+| `notEligible` | Optional. Types the funder rules out. |
+| `unsolicitedLoi` | `true` if you can apply or inquire without an invitation, `false` if not, `null` if unknown |
+| `lastVerified` | `YYYY-MM` when a person or the update task last checked the funder's page. Omit if not checked. |
 
-### Cause areas, donors and matches
+`signals.json` records carry `eligibility`, `unsolicitedLoi` and `lastVerified` too.
 
-Cause areas live in `data/causes.json` (`slug`, `name`, and `"featured": true` for the
-nine original causes, which keep their pill order). Every other cause is listed A–Z in the
-"More cause areas" dropdown with a count for the page being viewed; causes with no entries
-yet are disabled. Every `cause` value in `opportunities.json`, `signals.json` and
-`matches.json` must be a slug from `causes.json`.
+Rules:
 
-For each open opportunity, add a donor to `signals.json` (the funder's open or announced
-program, with an evidence `url`) and a pairing to `matches.json` whose `opp` equals the
-opportunity `title` exactly. On the Open Opportunities page, **Group by cause (A–Z)** shows
-each cause with its opportunities followed by its matched donors.
+- Every `cause` must be a slug in `causes.json`.
+- List only real funding sources, not organizations raising money for themselves.
+- Never estimate a deadline, amount or eligibility. Leave it empty.
+- "Why You Might Match" and "Are You Ready to Apply?" are generated from these fields
+  alone, so what is not in the data is not claimed.
 
-## Architecture
+## Privacy
 
-```
-GitHub repo
-├── data/
-│   ├── opportunities.json   ← edit to add/update opportunities
-│   ├── signals.json         ← edit to add/update donor signals
-│   ├── matches.json         ← edit to add/update matches
-│   └── causes.json          ← cause-area taxonomy (slug + display name)
-├── src/
-│   ├── main.js              ← all app logic
-│   └── styles.css           ← all styles
-├── index.html               ← shell, no hardcoded data
-├── vite.config.js           ← build config + proxy URL injection
-└── .github/workflows/
-    └── deploy.yml           ← push to main → GitHub Pages
-```
-
-## Security
-
-- **No API key in source.** `VITE_PROXY_URL` points to a proxy (Cloudflare Worker
-  or your own backend) that holds the real Anthropic key and enforces rate limits.
-- **All user input** is sanitized before use; AI output is set via `.textContent`,
-  never `.innerHTML`.
-- **CSP header** restricts fetch to your proxy domain only.
-
-## Proxy (Cloudflare Worker — 20 lines)
-
-```js
-export default {
-  async fetch(req) {
-    if (req.method === 'OPTIONS') return new Response(null, {
-      headers: { 'Access-Control-Allow-Origin': 'https://YOUR_PAGES_URL',
-                 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST' }
-    })
-    const body = await req.json()
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json',
-                 'x-api-key': ANTHROPIC_API_KEY,
-                 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify(body)
-    })
-    const data = await res.json()
-    return new Response(JSON.stringify(data), {
-      headers: { 'Content-Type': 'application/json',
-                 'Access-Control-Allow-Origin': 'https://YOUR_PAGES_URL' }
-    })
-  }
-}
-```
+Shortlists and closed-grant flags stay in the visitor's browser (`localStorage`). The
+letter builder runs entirely in the browser. Request and report buttons open the
+visitor's email app. Voice search uses the browser's speech service, which may send
+audio to the browser vendor. Cloudflare Web Analytics is cookieless.
