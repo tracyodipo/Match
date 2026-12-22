@@ -434,8 +434,21 @@ function startNav() {
   document.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false) })
 }
 
+// ─── About dialog ────────────────────────────────────────────────────────────
+// Without <dialog> support the link still jumps to the About block in the footer
+function startAbout() {
+  const dialog = $('#about-dialog')
+  if (!dialog.showModal) return
+  const link = $('#about-link')
+  link.setAttribute('aria-haspopup', 'dialog')
+  link.addEventListener('click', e => { e.preventDefault(); dialog.showModal() })
+  // Esc closes a modal dialog natively; the panel fills the dialog, so a click on the dialog itself is the backdrop
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })
+}
+
 // ─── Boot ────────────────────────────────────────────────────────────────────
 startNav()
+startAbout()
 updateShortlistCount()
 startSearch()
 startVoice()
