@@ -377,7 +377,7 @@ function questionPage(site, q) {
     path, kind: 'topic', nav: 'questions', topic: q.topic,
     crumbs: [['Funding Questions', '/questions/'], [c.title, `/${q.category}/`], [q.question, path]],
     title: title(q.question), description: clip(q.summary), h1: q.question, lead: q.summary,
-    jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: [{ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: textOf(q) } }] }],
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', url: SITE_URL + path, mainEntity: [{ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: textOf(q) } }] }],
     body: `<div class="answer">${bodyHtml}${q.slug === 'letter-of-inquiry' ? '<p><a class="btn btn-primary" href="/letter-of-inquiry/">Open the LOI tool</a></p>' : ''}</div>
     ${q.fiscalSponsorNote ? `<aside class="callout"><strong>Applying as an individual?</strong> Most listings here require an eligible organization, so you would usually need a <a href="/eligibility-and-requirements/what-is-a-fiscal-sponsor/">fiscal sponsor</a>. Check each program's rules, because some do not accept sponsored applications.</aside>` : ''}
     ${matches.length ? `<h2 class="search-section-head">Matching funding open now</h2>${list(matches)}` : ''}

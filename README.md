@@ -35,7 +35,8 @@ Cause pages with no open listing or update carry `noindex` and are left out of t
 sitemap until they have something to show.
 
 **Site address:** `SITE_URL` in `src/lib/site.js` drives canonical links, the sitemap,
-`robots.txt` and structured data. Change it there if you add a custom domain.
+`robots.txt` and structured data. The domain is `https://philanthropyconnect.org`;
+`netlify.toml` sends the `www`, `http` and `netlify.app` addresses to it.
 
 **Rebuilds:** pages are rendered at build time. The browser hides anything that has
 expired since, but search engines see the last build, so rebuild at least weekly (any
