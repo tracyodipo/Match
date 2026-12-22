@@ -7,8 +7,19 @@
   {"donor":"Buell Foundation","opp":"Buell Foundation Early Childhood Grants","cause":"early-childhood","score":0.9,"isNew":true,"amount":null,"rationale":"Currently accepting applications"},
   {"donor":"Mississippi Watershed Management Organization","opp":"Stewardship Fund Community Grants","cause":"water-quality","score":0.9,"isNew":true,"amount":5000,"rationale":"Currently accepting applications"},
   {"donor":"Vermont Department of Labor","opp":"State Apprenticeship Expansion Grants","cause":"workforce-development","score":0.9,"isNew":true,"amount":20000,"rationale":"Currently accepting applications"},
-  {"donor":"Health Resources and Services Administration","opp":"Women's Initiative for Screening and Health (WISH)","cause":"womens-health","score":0.95,"isNew":true,"amount":null,"rationale":"Currently accepting applications"},
+  {"donor":"Health Resources and Services Administration","opp":"Women's Initiative for Screening and Health (WISH)","cause":"womens-health","score":0.95,"isNew":true,"amount":1000000,"rationale":"Currently accepting applications"},
   {"donor":"AmeriCorps","opp":"AmeriCorps State and National Grants FY2027","cause":"national-service","score":0.95,"isNew":true,"amount":null,"rationale":"Currently accepting applications"},
   {"donor":"HHS Administration for Children and Families","opp":"Community Economic Development Projects","cause":"community-development","score":0.95,"isNew":true,"amount":800000,"rationale":"Currently accepting applications"},
-  {"donor":"Simons Foundation Autism Research Initiative (SFARI)","opp":"SFARI New Ideas Award","cause":"neurodevelopmental","score":0.95,"isNew":true,"amount":600000,"rationale":"Currently accepting applications"}
+  {"donor":"Simons Foundation Autism Research Initiative (SFARI)","opp":"SFARI New Ideas Award","cause":"neurodevelopmental","score":0.95,"isNew":true,"amount":600000,"rationale":"Currently accepting applications"},
+  {"donor":"National Endowment for the Arts","opp":"NEA Grants for Arts Projects (February 2027 deadline)","cause":"arts-culture","score":0.95,"isNew":true,"amount":150000,"rationale":"Currently accepting applications"},
+  {"donor":"National Oceanic and Atmospheric Administration","opp":"NOAA Bay Watershed Education and Training (B-WET) FY2027","cause":"education","score":0.95,"isNew":true,"amount":99999,"rationale":"Currently accepting applications"},
+  {"donor":"U.S. Economic Development Administration","opp":"EDA Build to Scale FY2027","cause":"economic-development","score":0.9,"isNew":true,"amount":7000000,"rationale":"Currently accepting applications"},
+  {"donor":"Health Resources and Services Administration","opp":"Healthy Tomorrows Partnership for Children Program","cause":"public-health","score":0.95,"isNew":true,"amount":375000,"rationale":"Currently accepting applications"},
+  {"donor":"HHS Administration for Community Living","opp":"NIDILRR Field Initiated Projects Program (Research)","cause":"disabilities","score":0.95,"isNew":true,"amount":750000,"rationale":"Currently accepting applications"},
+  {"donor":"National Endowment for the Humanities","opp":"NEH Endowments for Advancing the Humanities","cause":"humanities","score":0.9,"isNew":true,"amount":3000000,"rationale":"Currently accepting applications"},
+  {"donor":"U.S. Department of Education","opp":"Upward Bound Program FY2027","cause":"higher-education-access","score":0.95,"isNew":true,"amount":1000000,"rationale":"Currently accepting applications"},
+  {"donor":"Unitaid","opp":"Unitaid Call for Proposals: Integrated TB and Hepatitis C Care","cause":"global-health","score":0.9,"isNew":true,"amount":null,"rationale":"Currently accepting applications"},
+  {"donor":"New Jersey Office of the Food Security Advocate","opp":"New Jersey Food System Enhancements Program","cause":"food-security","score":0.95,"isNew":true,"amount":150000,"rationale":"Currently accepting applications"},
+  {"donor":"The Home Depot Foundation","opp":"Veteran Housing Grants Program","cause":"affordable-housing","score":0.95,"isNew":true,"amount":500000,"rationale":"Currently accepting applications"},
+  {"donor":"Vermont Department of Labor","opp":"Vermont Registered Apprenticeship Expansion Grants","cause":"workforce-development","score":0.9,"isNew":true,"amount":25000,"rationale":"Currently accepting applications"}
 ]
