@@ -158,6 +158,11 @@ const NAV = [
   ['Act', [['/shortlist/', '⭐', 'My Shortlist', 'shortlist'], ['/letter-of-inquiry/', '✉️', 'Write an LOI', 'loi'], ['/submit-request/', '💬', 'Share Feedback or a Testimonial', 'feedback']]]
 ]
 
+// Shown in the About dialog and, so it is always in the static HTML, in every page footer
+const about = titleId => `<h2 class="about-title" id="${titleId}">About Philanthropy Connect</h2>
+<p>Finding the right funding shouldn't require a full-time grant researcher. Philanthropy Connect helps you find real, active funding opportunities without wading through confusing grant jargon. Search by voice or keyword and see the foundations ready to support your work.</p>
+<figure class="pull-quote"><blockquote><p>"Do not withhold good from those who deserve it when it's in your power to help them."</p></blockquote><figcaption>— Proverbs 3:27 (NLT)</figcaption></figure>`
+
 function shell(site, page) {
   const nav = NAV.map(([label, items]) => `<div class="nav-section"><div class="nav-label">${label}</div>${items.map(([href, icon, text, key]) =>
     `<a class="nav-item${page.nav === key ? ' active' : ''}" href="${href}"${page.nav === key ? ' aria-current="page"' : ''}><span class="nav-icon">${icon}</span><span class="nav-text">${text}</span>${
@@ -181,6 +186,7 @@ function shell(site, page) {
         <button type="button" class="mic-btn" id="mic-btn" aria-label="Search by voice" aria-pressed="false" title="Search by voice. Your browser may send audio to its speech service." hidden>🎤</button>
         <button type="submit" class="btn btn-primary">Find funding</button>
       </form>
+      <a class="about-link" id="about-link" href="#about">About</a>
       <div class="request-status" id="request-status" aria-live="polite"></div>
     </header>
     <main class="content" id="content-area" data-page="${page.kind}" data-topic="${esc(JSON.stringify(page.topic || {}))}">
@@ -190,12 +196,19 @@ function shell(site, page) {
       ${page.lead ? `<p class="lead">${esc(page.lead)}</p>` : ''}
       ${page.body}
       <footer class="page-footer">
+        <section class="about-block" id="about" aria-labelledby="about-footer-title">${about('about-footer-title')}</section>
         <p>Listings are summaries. Always confirm dates, amounts and eligibility in the funder's own grant guidelines.</p>
         <p><a href="/questions/">Funding questions</a> · <a href="/causes/">Cause areas</a> · <a href="/submit-request/">Share Feedback or a Testimonial</a></p>
       </footer>
     </main>
   </div>
 </div>
+<dialog class="about-dialog" id="about-dialog" aria-labelledby="about-dialog-title">
+  <div class="about-panel">
+    <form method="dialog"><button type="submit" class="about-close" aria-label="Close">✕</button></form>
+    ${about('about-dialog-title')}
+  </div>
+</dialog>
 <div class="toast" id="toast" role="status"></div>`
 }
 
