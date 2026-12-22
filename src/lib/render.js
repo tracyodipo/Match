@@ -94,7 +94,7 @@ export function results(site, filters, view = {}) {
   if (r.matches.length) html += cardList(site, r.matches, v)
   if (r.confirm.length) html += `<h2 class="search-section-head">Confirm eligibility first (${r.confirm.length})</h2>
     <p class="hint">These funders do not say whether your applicant type can apply.</p>${cardList(site, r.confirm, v)}`
-  if (!total) html += `<div class="empty"><div class="empty-icon">🔍</div>No open listings match all of that. Try removing a filter, or <a href="/submit-request/">ask us for a shortlist</a>.</div>`
+  if (!total) html += `<div class="empty"><div class="empty-icon">🔍</div>No open listings match all of that. Try removing a filter, or <a href="/submit-request/">suggest a grant or funder</a>.</div>`
   if (r.unknownSize) html += `<p class="hint">${r.unknownSize} more ${r.unknownSize === 1 ? 'listing does' : 'listings do'} not state a grant size and ${r.unknownSize === 1 ? 'is' : 'are'} hidden by the size filter.</p>`
   return html
 }
@@ -155,7 +155,7 @@ export function filterBar(site, f = {}) {
 const NAV = [
   ['Discover', [['/', '🏠', 'Home', 'home'], ['/opportunities/', '🎯', 'Open Opportunities', 'opps'], ['/why-you-might-match/', '✨', 'Why You Might Match', 'why'],
     ['/causes/', '🗂️', 'Browse Causes', 'causes'], ['/questions/', '❓', 'Funding Questions', 'questions']]],
-  ['Act', [['/shortlist/', '⭐', 'My Shortlist', 'shortlist'], ['/letter-of-inquiry/', '✉️', 'Write an LOI', 'loi'], ['/submit-request/', '📋', 'Submit Request', 'request']]]
+  ['Act', [['/shortlist/', '⭐', 'My Shortlist', 'shortlist'], ['/letter-of-inquiry/', '✉️', 'Write an LOI', 'loi'], ['/submit-request/', '💬', 'Share Feedback or a Testimonial', 'feedback']]]
 ]
 
 function shell(site, page) {
@@ -191,7 +191,7 @@ function shell(site, page) {
       ${page.body}
       <footer class="page-footer">
         <p>Listings are summaries. Always confirm dates, amounts and eligibility in the funder's own grant guidelines.</p>
-        <p><a href="/questions/">Funding questions</a> · <a href="/causes/">Cause areas</a> · <a href="/submit-request/">Contact us</a></p>
+        <p><a href="/questions/">Funding questions</a> · <a href="/causes/">Cause areas</a> · <a href="/submit-request/">Share Feedback or a Testimonial</a></p>
       </footer>
     </main>
   </div>
@@ -245,7 +245,8 @@ function homePage(site) {
     <p><a class="btn btn-primary" href="/opportunities/">See all open opportunities</a></p>
     <h2 class="search-section-head">Causes with open funding</h2>
     <ul class="chip-list">${funded.map(c => `<li><a class="donor-chip" href="${causePath(c.slug)}">${esc(c.name)}</a></li>`).join('')}</ul>
-    <h2 class="search-section-head">Common funding questions</h2>${questionLinks(QUESTIONS.filter(q => ['individual-or-startup-without-501c3', 'what-is-a-fiscal-sponsor', 'letter-of-inquiry', 'find-local-funders', 'mental-health-and-neurodevelopmental-research'].includes(q.slug)))}`
+    <h2 class="search-section-head">Common funding questions</h2>${questionLinks(QUESTIONS.filter(q => ['individual-or-startup-without-501c3', 'what-is-a-fiscal-sponsor', 'letter-of-inquiry', 'find-local-funders', 'mental-health-and-neurodevelopmental-research'].includes(q.slug)))}
+    ${feedbackForm({ hidden: true })}`
   }
 }
 
@@ -298,7 +299,7 @@ function causePage(site, c) {
     noindex: !opps.length && !news.length,
     jsonld: opps.length || news.length ? [{ '@context': 'https://schema.org', '@type': 'CollectionPage', name: `${c.name} Grants`, url: SITE_URL + causePath(c.slug) }] : [],
     body: `${opps.length ? `<h2 class="search-section-head">Open opportunities</h2>${cardList(site, opps, { ctx: { cause: c.slug } })}`
-      : '<p><a class="btn btn-primary" href="/opportunities/">See all open opportunities</a> <a class="btn" href="/submit-request/">Request a shortlist</a></p>'}
+      : '<p><a class="btn btn-primary" href="/opportunities/">See all open opportunities</a> <a class="btn" href="/submit-request/">Suggest a grant or funder</a></p>'}
     ${news.length ? `<h2 class="search-section-head">Funding Updates</h2>${updates(site, news)}` : ''}
     <h2 class="search-section-head">Related Funding Questions</h2>${questionLinks([...related, ...general].slice(0, 4))}`
   }
@@ -409,25 +410,29 @@ function loiPage(site) {
   }
 }
 
-function requestPage(site) {
+// Netlify registers a form from the built HTML, so the field names here are what it accepts.
+// The home page carries a hidden copy so the form is also present in dist/index.html.
+const FEEDBACK_FORM = 'feedback-testimonials'
+const feedbackForm = ({ hidden } = {}) => `<form ${hidden ? 'hidden' : 'class="req-form" id="feedback-form"'} name="${FEEDBACK_FORM}" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+      <input type="hidden" name="form-name" value="${FEEDBACK_FORM}" />
+      <p hidden><label>Leave this field empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+      <div class="form-row"><label class="field-label" for="fb-name">Name (optional)</label><input class="field-input" id="fb-name" name="name" type="text" maxlength="120" placeholder="Your name or organization"></div>
+      <div class="form-row"><label class="field-label" for="fb-type">Submission Type</label><select class="field-select" id="fb-type" name="submission-type">
+        <option>General Feedback</option><option>Success Story / Testimonial</option><option>Suggest a Grant or Funder</option></select></div>
+      <div class="form-row"><label class="field-label" for="fb-message">Your Message</label><textarea class="field-textarea" id="fb-message" name="message" rows="6" maxlength="3000" required placeholder="Tell us how Philanthropy Connect helped you, or share suggestions to improve the site..."></textarea></div>
+      <div class="form-row" id="fb-permission-row"><label class="check-label"><input type="checkbox" id="fb-permission" name="feature-permission" value="yes"> You may feature my testimonial on Philanthropy Connect</label></div>
+      <button type="submit" class="btn btn-primary">Send</button>
+      <div class="form-result" role="status" aria-live="polite"></div>
+    </form>`
+
+function feedbackPage() {
   return {
-    path: '/submit-request/', kind: 'request', nav: 'request', noWizard: true, crumbs: [['Submit a Request', '/submit-request/']],
-    title: title('Submit a Request'),
-    description: 'Ask for a custom match report, a warm introduction or a curated shortlist of funders for your organization.',
-    h1: 'Submit a Request',
-    body: `<div class="req-form">
-      <p>Ask our team for a custom match report, a warm introduction, or a curated shortlist for your organization. You can also email us at <a href="mailto:${CONTACT_EMAIL}" class="link-btn">${CONTACT_EMAIL}</a>.</p>
-      <div class="form-row"><label class="field-label" for="req-org">Your organization</label><input class="field-input" id="req-org" type="text" maxlength="120" placeholder="Organization name"></div>
-      <div class="form-row"><label class="field-label" for="req-type">Request type</label><select class="field-select" id="req-type">
-        <option value="">— Select type —</option><option>Custom match report</option><option>Warm introduction to a donor</option><option>Curated shortlist by cause</option><option>Grant deadline tracker</option><option>Other</option></select></div>
-      <div class="form-row"><label class="field-label" for="req-cause">Cause area</label><select class="field-select" id="req-cause">${option('', '— Select cause —')}${site.causes.map(c => option(c.slug, c.name)).join('')}</select></div>
-      <div class="form-row"><label class="field-label" for="req-details">Details</label><textarea class="field-textarea" id="req-details" rows="4" maxlength="800" placeholder="Describe what you need…"></textarea><div class="char-count">0/800</div></div>
-      <div class="form-row"><label class="field-label" for="req-email">Contact email</label><input class="field-input" id="req-email" type="email" maxlength="120" placeholder="you@organization.org"></div>
-      <button type="button" class="btn btn-primary" id="submit-req-btn">Submit request</button>
-      <div class="form-hint">Submitting opens a pre-filled email in your email app. Press Send there to deliver it.</div>
-      <div class="success-banner" id="req-success"><strong>One more step:</strong> press Send on the email draft to ${CONTACT_EMAIL}. We'll follow up within 2 business days of receiving it.
-        <div class="success-actions"><span>No draft opened?</span><a class="btn btn-sm" id="req-mail-link" href="mailto:${CONTACT_EMAIL}">Open email draft</a><button class="btn btn-sm" id="req-copy-btn" type="button">⎘ Copy request text</button></div></div>
-    </div>`
+    path: '/submit-request/', kind: 'feedback', nav: 'feedback', noWizard: true, crumbs: [['Share Feedback or a Testimonial', '/submit-request/']],
+    title: title('Share Feedback or a Testimonial'),
+    description: 'Tell us how Philanthropy Connect helped you, suggest a grant or funder, or share ideas to improve the site.',
+    h1: 'Share Feedback or a Testimonial',
+    lead: 'Tell us what helped, what could be better, or which funder we are missing.',
+    body: feedbackForm()
   }
 }
 
@@ -445,6 +450,6 @@ export function allPages(site) {
     ...site.causes.map(c => causePage(site, c)),
     ...site.open.map(o => opportunityPage(site, o)),
     questionsPage(site), ...Object.keys(CATEGORIES).map(k => categoryPage(site, k)), ...QUESTIONS.map(q => questionPage(site, q)),
-    shortlistPage(), loiPage(site), requestPage(site), notFoundPage()
+    shortlistPage(), loiPage(site), feedbackPage(), notFoundPage()
   ]
 }

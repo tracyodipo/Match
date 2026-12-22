@@ -28,7 +28,8 @@ tools on top of that HTML.
 | `/opportunities/<title>/` | One per open opportunity |
 | `/causes/`, `/causes/<slug>/` | One per cause in `causes.json` |
 | `/questions/`, `/<category>/<question>/` | Funding questions (`src/lib/content.js`) |
-| `/shortlist/`, `/letter-of-inquiry/`, `/submit-request/` | Applicant tools |
+| `/shortlist/`, `/letter-of-inquiry/` | Applicant tools |
+| `/submit-request/` | Share Feedback or a Testimonial (Netlify Forms) |
 
 Cause pages with no open listing or update carry `noindex` and are left out of the
 sitemap until they have something to show.
@@ -74,6 +75,6 @@ Rules:
 ## Privacy
 
 Shortlists and closed-grant flags stay in the visitor's browser (`localStorage`). The
-letter builder runs entirely in the browser. Request and report buttons open the
-visitor's email app. Voice search uses the browser's speech service, which may send
+letter builder runs entirely in the browser. Report buttons open the visitor's
+email app. The feedback form is sent to Netlify Forms, where the site owner reads it. Voice search uses the browser's speech service, which may send
 audio to the browser vendor. Cloudflare Web Analytics is cookieless.
