@@ -374,30 +374,41 @@ function startLoi() {
   $('#loi-download').addEventListener('click', () => download('letter-of-inquiry.txt', letter, 'text/plain;charset=utf-8'))
 }
 
-// ─── Submit a Request (opens the visitor's email app) ────────────────────────
-function startRequest() {
-  let requestText = ''
-  $('#req-details').addEventListener('input', function () { this.nextElementSibling.textContent = this.value.length + '/800' })
-  $('#submit-req-btn').addEventListener('click', () => {
-    const field = (id, maxLen) => document.getElementById(id).value.trim().slice(0, maxLen)
-    const org = field('req-org', 120)
-    const type = field('req-type', 80)
-    const cause = field('req-cause', 80)
-    const details = field('req-details', 800)
-    const email = field('req-email', 120)
-    if (!org) { showToast('Please enter your organization name.'); return }
-    if (!type) { showToast('Please select a request type.'); return }
-    if (details.length < 10) { showToast('Please add more detail about your request.'); return }
-    if (!email.includes('@')) { showToast('Please enter a valid email address.'); return }
-    const subject = `Philanthropy Connect request: ${type} (${org})`
-    const body = [`Organization: ${org}`, `Request type: ${type}`, `Cause area: ${cause ? site.names[cause] : 'Not specified'}`, `Contact email: ${email}`, '', 'Details:', details].join('\r\n')
-    const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
-    requestText = `To: ${CONTACT_EMAIL}\r\nSubject: ${subject}\r\n\r\n${body}`
-    $('#req-mail-link').href = mailto
-    $('#req-success').style.display = 'block'
-    window.location.href = mailto
+// ─── Feedback & Testimonials (sent to Netlify Forms in the background) ───────
+function startFeedback() {
+  const form = $('#feedback-form')
+  const type = $('#fb-type')
+  const permission = $('#fb-permission')
+  const button = form.querySelector('[type="submit"]')
+  const result = form.querySelector('.form-result')
+  const show = (kind, text) => { result.className = 'form-result ' + kind; result.textContent = text }
+  // Permission is only asked for testimonials, and starts ticked when one is chosen
+  const syncPermission = () => {
+    const testimonial = type.value.includes('Testimonial')
+    $('#fb-permission-row').hidden = !testimonial
+    permission.disabled = !testimonial
+    permission.checked = testimonial
+  }
+  type.addEventListener('change', syncPermission)
+  syncPermission()
+  form.addEventListener('submit', async e => {
+    e.preventDefault()
+    if (!form.elements.message.value.trim()) { show('error', 'Please write a message before sending.'); form.elements.message.focus(); return }
+    const data = new URLSearchParams(new FormData(form)).toString()
+    button.disabled = true
+    show('', 'Sending…')
+    try {
+      const response = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: data })
+      if (!response.ok) throw new Error('HTTP ' + response.status)
+      form.reset()
+      syncPermission()
+      show('success', 'Thank you! Your feedback has been received.')
+    } catch {
+      show('error', `Sorry, that didn't send. Your message is still here, so please try again, or email us at ${CONTACT_EMAIL}.`)
+    } finally {
+      button.disabled = false
+    }
   })
-  $('#req-copy-btn').addEventListener('click', () => copy(requestText, 'Request copied. Paste it into an email to ' + CONTACT_EMAIL + '.'))
 }
 
 // ─── Navigation ──────────────────────────────────────────────────────────────
@@ -439,4 +450,4 @@ else {
 }
 if (page === 'shortlist') startShortlist()
 if (page === 'loi') startLoi()
-if (page === 'request') startRequest()
+if (page === 'feedback') startFeedback()

@@ -184,16 +184,19 @@ html, body { height: 100%; font-family: var(--sans); background: var(--body-bg);
 .empty { text-align: center; padding: 48px 20px; color: var(--muted); }
 .empty-icon { font-size: 32px; margin-bottom: 12px; }
 
-/* ── Request form ───────────────────────────────────── */
+/* ── Forms ───────────────────────────────────── */
 .req-form { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; max-width: 640px; }
 .req-form h3 { font-family: var(--serif); font-size: 18px; margin-bottom: 6px; }
 .req-form p { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
 .form-row { margin-bottom: 16px; }
-.char-count { font-size: 11px; color: var(--muted); text-align: right; margin-top: 3px; }
-.success-banner { background: var(--sage); border: 1px solid #C8DDD5; border-radius: var(--radius); padding: 16px 20px; font-size: 13px; color: var(--green2); display: none; }
-.form-hint { font-size: 11px; color: var(--muted); margin: 8px 0 14px; }
-.success-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
-.success-actions a.btn { text-decoration: none; }
+.req-form [hidden] { display: none; }
+.nav-item[href="/submit-request/"] .nav-text { white-space: normal; line-height: 1.35; }
+.check-label { display: flex; align-items: flex-start; gap: 8px; font-size: 13px; cursor: pointer; }
+.check-label input { margin-top: 2px; }
+.form-result:not(:empty) { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.form-result.success, .form-result.error { border: 1px solid; border-radius: var(--radius); padding: 14px 18px; }
+.form-result.success { background: var(--sage); border-color: #C8DDD5; color: var(--green2); }
+.form-result.error { background: #FDF0EE; border-color: #EBC4BD; color: #9B2C1D; }
 
 /* ── Search ─────────────────────────────────────────── */
 .search-bar-wrap {
