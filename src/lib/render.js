@@ -158,8 +158,9 @@ const NAV = [
   ['Act', [['/shortlist/', '⭐', 'My Shortlist', 'shortlist'], ['/letter-of-inquiry/', '✉️', 'Write an LOI', 'loi'], ['/submit-request/', '💬', 'Share Feedback or a Testimonial', 'feedback']]]
 ]
 
-// Shown in the About dialog and, so it is always in the static HTML, in every page footer
-const about = titleId => `<h2 class="about-title" id="${titleId}">About Philanthropy Connect</h2>
+// In every page footer, so it is always in the static HTML. The About dialog copies it when first opened,
+// which keeps the text from appearing twice in views that ignore styling.
+const ABOUT = `<h2 class="about-title" id="about-footer-title">About Philanthropy Connect</h2>
 <p>Finding the right funding shouldn't require a full-time grant researcher. Philanthropy Connect helps you find real, active funding opportunities without wading through confusing grant jargon. Search by voice or keyword and see the foundations ready to support your work.</p>
 <figure class="pull-quote"><blockquote><p>"Do not withhold good from those who deserve it when it's in your power to help them."</p></blockquote><figcaption>— Proverbs 3:27 (NLT)</figcaption></figure>`
 
@@ -196,17 +197,16 @@ function shell(site, page) {
       ${page.lead ? `<p class="lead">${esc(page.lead)}</p>` : ''}
       ${page.body}
       <footer class="page-footer">
-        <section class="about-block" id="about" aria-labelledby="about-footer-title">${about('about-footer-title')}</section>
+        <section class="about-block" id="about" aria-labelledby="about-footer-title">${ABOUT}</section>
         <p>Listings are summaries. Always confirm dates, amounts and eligibility in the funder's own grant guidelines.</p>
         <p><a href="/questions/">Funding questions</a> · <a href="/causes/">Cause areas</a> · <a href="/submit-request/">Share Feedback or a Testimonial</a></p>
       </footer>
     </main>
   </div>
 </div>
-<dialog class="about-dialog" id="about-dialog" aria-labelledby="about-dialog-title">
+<dialog class="about-dialog" id="about-dialog" aria-labelledby="about-dialog-title" hidden>
   <div class="about-panel">
     <form method="dialog"><button type="submit" class="about-close" aria-label="Close">✕</button></form>
-    ${about('about-dialog-title')}
   </div>
 </dialog>
 <div class="toast" id="toast" role="status"></div>`
