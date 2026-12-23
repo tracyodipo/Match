@@ -441,7 +441,17 @@ function startAbout() {
   if (!dialog.showModal) return
   const link = $('#about-link')
   link.setAttribute('aria-haspopup', 'dialog')
-  link.addEventListener('click', e => { e.preventDefault(); dialog.showModal() })
+  link.addEventListener('click', e => {
+    e.preventDefault()
+    if (!$('#about-dialog-title')) {
+      const panel = dialog.querySelector('.about-panel')
+      for (const node of $('#about').children) panel.append(node.cloneNode(true))
+      panel.querySelector('.about-title').id = 'about-dialog-title'
+    }
+    dialog.hidden = false
+    dialog.showModal()
+  })
+  dialog.addEventListener('close', () => { dialog.hidden = true })
   // Esc closes a modal dialog natively; the panel fills the dialog, so a click on the dialog itself is the backdrop
   dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })
 }
