@@ -3,3 +3,14 @@
 export const SITE_URL = 'https://philanthropyconnect.org'
 export const SITE_NAME = 'Philanthropy Connect'
 export const CONTACT_EMAIL = 'lelandsllc@outlook.com'
+
+// ─── Philanthropy Connect Pro ────────────────────────────────────────────────
+// Paste the Stripe Payment Links here (https://buy.stripe.com/...). While one is empty,
+// its button on /pricing/ reads "Checkout opening soon".
+// In Stripe, set BOTH links to redirect after payment to https://philanthropyconnect.org
+// with ?pro=activated on the end, or Pro will not switch on:
+//   https://philanthropyconnect.org/?pro=activated
+export const STRIPE_MONTHLY_URL = 'https://buy.stripe.com/9B6fZhfdcgqrczeblf3cc03' // $9.99 per month
+export const STRIPE_ANNUAL_URL = 'https://buy.stripe.com/bJeaEX0iigqr1UAgFz3cc02'  // $99 per year
+// SHA-256 (hex) of the access code you give members. Empty turns access codes off.
+export const PRO_ACCESS_CODE_HASH = ''

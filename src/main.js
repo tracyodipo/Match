@@ -1,5 +1,5 @@
 // Browser behaviour. Every page arrives fully rendered (see scripts/site-plugin.js);
-// this file adds search, voice, Quick Match, filters, saving, calendar export and the small tools.
+// this file adds search, voice, Smart Match, filters, saving, Pro limits, calendar export and the small tools.
 import opportunities from '../data/opportunities.json'
 import signals from '../data/signals.json'
 import causes from '../data/causes.json'
@@ -9,6 +9,7 @@ import {
   whyYouMightMatch, icsFile, toCsv, letterOfInquiry
 } from './lib/core.js'
 import { createSite, card, results, esc } from './lib/render.js'
+import { FREE_SAVES, isPro, activateFromUrl, redeemCode, allowDraft } from './lib/pro.js'
 
 const today = todayISO()
 const site = createSite({ opportunities, signals, causes }, today)
@@ -61,7 +62,7 @@ let individual = false
 
 const view = extra => ({ saved, closed, showDays: true, ...extra })
 
-// Context for "Why You Might Match" outside the filtered lists: page topic + Quick Match answers
+// Context for "Why You Might Match" outside the filtered lists: page topic + Smart Match answers
 function contextFor(o) {
   const topicCause = topic.causes?.includes(o.cause) ? o.cause : topic.cause || topic.causes?.[0]
   return { cause: answers.cause || topicCause, who: answers.who || topic.who, place: answers.place || topic.place }
@@ -265,7 +266,7 @@ function startVoice() {
   })
 }
 
-// ─── Quick Match wizard ──────────────────────────────────────────────────────
+// ─── Smart Match ──────────────────────────────────────────────────────
 function startWizard() {
   const form = $('#wizard')
   if (!form) return
@@ -289,6 +290,47 @@ function startWizard() {
   })
 }
 
+// ─── Pro ─────────────────────────────────────────────────────────────────────
+function upgradePrompt(after, message) {
+  $$('.upgrade-prompt').forEach(el => el.remove())
+  const box = document.createElement('div')
+  box.className = 'upgrade-prompt'
+  box.setAttribute('role', 'alert')
+  box.innerHTML = `<span>💎 ${esc(message)}</span> <a href="/pricing/">See Pro plans</a> <button type="button" class="link-like">Not now</button>`
+  box.querySelector('button').addEventListener('click', () => box.remove())
+  after.insertAdjacentElement('afterend', box)
+}
+
+function showWelcome() {
+  const banner = document.createElement('div')
+  banner.className = 'welcome-banner'
+  banner.setAttribute('role', 'status')
+  banner.innerHTML = '<strong>💎 Welcome to Philanthropy Connect Pro, and thank you!</strong> Unlimited saves, exports and letter drafts are now on in this browser.'
+  content.prepend(banner)
+}
+
+function startPricing() {
+  const choose = period => {
+    $$('[data-billing]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.billing === period)))
+    $$('[data-period]').forEach(el => { el.hidden = el.dataset.period !== period })
+  }
+  $$('[data-billing]').forEach(b => b.addEventListener('click', () => choose(b.dataset.billing)))
+  const showActive = () => { $('#pro-active-note').hidden = !isPro() }
+  showActive()
+  const form = $('#code-form')
+  $('#code-toggle').addEventListener('click', e => {
+    form.hidden = !form.hidden
+    e.currentTarget.setAttribute('aria-expanded', String(!form.hidden))
+    if (!form.hidden) $('#code-input').focus()
+  })
+  form.addEventListener('submit', async e => {
+    e.preventDefault()
+    const ok = await redeemCode($('#code-input').value).catch(() => false)
+    $('#code-result').textContent = ok ? 'Pro is now active in this browser.' : `That code did not work. Email us at ${CONTACT_EMAIL} for help.`
+    showActive()
+  })
+}
+
 // ─── Card actions ────────────────────────────────────────────────────────────
 function startActions() {
   content.addEventListener('click', e => {
@@ -302,6 +344,11 @@ function startActions() {
       return
     }
     if (action === 'save') {
+      // Only open listings count, so closed ones never use up a free place
+      if (!saved.has(o.id) && !isPro() && shortlisted().length >= FREE_SAVES) {
+        upgradePrompt(btn.closest('.card-actions'), `Free accounts can save up to ${FREE_SAVES} grants. Pro saves as many as you like.`)
+        return
+      }
       saved.has(o.id) ? saved.delete(o.id) : saved.add(o.id)
       write(local, 'pc.shortlist', [...saved])
       updateShortlistCount()
@@ -337,12 +384,19 @@ const whyText = o => whyYouMightMatch(o, contextFor(o), site.names, '').join(' '
 
 function startShortlist() {
   renderShortlist()
+  const exportLocked = () => {
+    if (isPro()) return false
+    upgradePrompt($('#export-csv').parentElement, 'CSV export and printable checklists are part of Pro.')
+    return true
+  }
   $('#export-csv').addEventListener('click', () => {
+    if (exportLocked()) return
     const rows = [['Funder', 'Opportunity', 'Deadline', 'Grant size', 'URL', 'Why You Might Match']]
       .concat(shortlisted().map(o => [o.org, o.title, deadlineText(o), o.amount ? 'Up to ' + fmtAmount(o.amount) : 'Not stated', o.url, whyText(o)]))
     download(`grant-shortlist-${today}.csv`, toCsv(rows), 'text/csv;charset=utf-8')
   })
   $('#print-list').addEventListener('click', () => {
+    if (exportLocked()) return
     $('#print-checklist').innerHTML = `<h2>Grant shortlist — ${esc(fmtDate(today))}</h2>` + shortlisted().map(o => `<section>
       <h3>☐ ${esc(o.title)}</h3>
       <p><strong>Funder:</strong> ${esc(o.org)} · <strong>Deadline:</strong> ${esc(deadlineText(o))} · <strong>Grant size:</strong> ${o.amount ? 'Up to ' + fmtAmount(o.amount) : 'Not stated'}</p>
@@ -370,8 +424,15 @@ function startLoi() {
   render()
   form.addEventListener('input', render)
   form.addEventListener('submit', e => e.preventDefault())
-  $('#loi-copy').addEventListener('click', () => copy(letter, 'Letter copied.'))
-  $('#loi-download').addEventListener('click', () => download('letter-of-inquiry.txt', letter, 'text/plain;charset=utf-8'))
+  const draftLocked = () => {
+    const funder = form.elements.opp.value || form.elements.funder.value.trim().toLowerCase()
+    if (allowDraft(funder)) return false
+    upgradePrompt($('.letter-actions'), 'Free includes one letter of inquiry per session. Pro drafts as many as you need.')
+    return true
+  }
+  $('#loi-copy').addEventListener('click', () => { if (!draftLocked()) copy(letter, 'Letter copied.') })
+  $('#loi-download').addEventListener('click', () => { if (!draftLocked()) download('letter-of-inquiry.txt', letter, 'text/plain;charset=utf-8') })
+  $('#loi-mail').addEventListener('click', e => { if (draftLocked()) e.preventDefault() })
 }
 
 // ─── Feedback & Testimonials (sent to Netlify Forms in the background) ───────
@@ -459,6 +520,7 @@ function startAbout() {
 // ─── Boot ────────────────────────────────────────────────────────────────────
 startNav()
 startAbout()
+if (activateFromUrl()) showWelcome()
 updateShortlistCount()
 startSearch()
 startVoice()
@@ -474,3 +536,4 @@ else {
 if (page === 'shortlist') startShortlist()
 if (page === 'loi') startLoi()
 if (page === 'feedback') startFeedback()
+if (page === 'pricing') startPricing()

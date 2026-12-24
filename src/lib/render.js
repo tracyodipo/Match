@@ -1,5 +1,5 @@
 // HTML rendering shared by the static build and the browser. Returns strings; no DOM, no Node.
-import { SITE_URL, SITE_NAME, CONTACT_EMAIL } from './site.js'
+import { SITE_URL, SITE_NAME, CONTACT_EMAIL, STRIPE_MONTHLY_URL, STRIPE_ANNUAL_URL } from './site.js'
 import { CATEGORIES, QUESTIONS } from './content.js'
 import {
   APPLICANTS, SIZES, STATES, fmtAmount, fmtDate, hasDate, isOpen, isRolling, freshness, whyYouMightMatch,
@@ -129,8 +129,8 @@ const causeOptions = (site, selected, anyLabel) =>
 const article = label => (/^[aeio]/i.test(label) ? 'an ' : 'a ') + label
 
 export function wizard(site, f = {}) {
-  return `<form class="wizard" id="wizard" action="/why-you-might-match/" method="get" aria-label="Quick Match">
-  <span class="wizard-label">Quick Match</span>
+  return `<form class="wizard" id="wizard" action="/why-you-might-match/" method="get" aria-label="Smart Match">
+  <span class="wizard-label">Smart Match</span>
   <span>I represent</span>
   <select name="who" class="filter-select" aria-label="Applicant type">${option('', 'choose who you are', f.who)}${APPLICANTS.map(a => option(a.key, article(a.label), f.who)).join('')}</select>
   <span>in</span>
@@ -155,7 +155,7 @@ export function filterBar(site, f = {}) {
 const NAV = [
   ['Discover', [['/', '🏠', 'Home', 'home'], ['/opportunities/', '🎯', 'Open Opportunities', 'opps'], ['/why-you-might-match/', '✨', 'Why You Might Match', 'why'],
     ['/causes/', '🗂️', 'Browse Causes', 'causes'], ['/questions/', '❓', 'Funding Questions', 'questions']]],
-  ['Act', [['/shortlist/', '⭐', 'My Shortlist', 'shortlist'], ['/letter-of-inquiry/', '✉️', 'Write an LOI', 'loi'], ['/submit-request/', '💬', 'Share Feedback or a Testimonial', 'feedback']]]
+  ['Act', [['/shortlist/', '⭐', 'My Shortlist', 'shortlist'], ['/letter-of-inquiry/', '✉️', 'Write an LOI', 'loi'], ['/submit-request/', '💬', 'Share Feedback or a Testimonial', 'feedback'], ['/pricing/', '💎', 'Upgrade to Pro', 'pricing']]]
 ]
 
 // In every page footer, so it is always in the static HTML. The About dialog copies it when first opened,
@@ -188,6 +188,7 @@ function shell(site, page) {
         <button type="submit" class="btn btn-primary">Find funding</button>
       </form>
       <a class="about-link" id="about-link" href="#about">About</a>
+      <a class="pro-link" href="/pricing/" aria-label="Upgrade to Pro">💎 <span>Upgrade to Pro</span></a>
       <div class="request-status" id="request-status" aria-live="polite"></div>
     </header>
     <main class="content" id="content-area" data-page="${page.kind}" data-topic="${esc(JSON.stringify(page.topic || {}))}">
@@ -391,7 +392,7 @@ function shortlistPage() {
   return {
     path: '/shortlist/', kind: 'shortlist', nav: 'shortlist', noindex: true, noWizard: true, crumbs: [['My Shortlist', '/shortlist/']],
     title: title('My Shortlist'), description: 'Your saved funding opportunities.', h1: 'My Shortlist',
-    lead: 'Saved on this device only. Export it as a spreadsheet file or print a checklist.',
+    lead: 'Saved on this device only. Pro members can export it as a spreadsheet file or print a checklist.',
     body: `<div class="filter-bar js-only"><button type="button" class="btn btn-sm btn-primary" id="export-csv">⬇ Download CSV</button>
       <button type="button" class="btn btn-sm" id="print-list">🖨 Print checklist</button></div>
     <div id="print-checklist"></div><div data-results="shortlist"><div class="empty">Nothing saved yet. Use ☆ Save on any opportunity.</div></div>
@@ -416,6 +417,7 @@ function loiPage(site) {
       ${field('amount', 'Amount requested')}${field('budget', 'Total project budget')}${field('name', 'Your name and title')}${field('contact', 'Your email and phone')}
     </form>
     <h2 class="search-section-head">Your draft</h2>
+    <p class="hint">Free includes one letter per session. <a href="/pricing/">Pro</a> has no limit.</p>
     <div class="letter-box" id="loi-output">The draft appears here when JavaScript is enabled.</div>
     <div class="letter-actions js-only"><button type="button" class="btn btn-sm btn-primary" id="loi-copy">⎘ Copy letter</button>
       <button type="button" class="btn btn-sm" id="loi-download">⬇ Download .txt</button><a class="btn btn-sm" id="loi-mail" href="mailto:">Open in email app</a></div>
@@ -449,6 +451,66 @@ function feedbackPage() {
   }
 }
 
+const PRICING_FAQ = [
+  ['Can I cancel anytime?', `Yes. Pro has no long-term contract. Email us at ${CONTACT_EMAIL} and we will cancel your subscription so you are not billed again.`],
+  ['Can my nonprofit team share a Pro membership?', `Pro is turned on in one browser at a time, and saved grants stay on that device. If your team needs it on another computer, email us at ${CONTACT_EMAIL}.`],
+  ['How are new grants verified?', "Each listing is checked against the funder's own page or official notice before it is added, and shows the month it was last checked. We aim to re-check listings twice a month. Always confirm dates and eligibility with the funder."],
+  ['What can I use for free?', 'Voice and keyword search, Smart Match, "Why You Might Match" insights, "Are You Ready to Apply?" checklists, up to 3 saved grants and 1 letter of inquiry draft per session. No account is needed.']
+]
+const checkout = (period, url, label, hidden) => url
+  ? `<a class="btn btn-primary plan-cta" data-period="${period}" href="${esc(url)}"${hidden ? ' hidden' : ''}>${label}</a>`
+  : `<button type="button" class="btn btn-primary plan-cta" data-period="${period}" disabled${hidden ? ' hidden' : ''}>Checkout opening soon</button>`
+const features = list => `<ul class="plan-features">${list.map(f => `<li>${f}</li>`).join('')}</ul>`
+
+function pricingPage() {
+  const path = '/pricing/'
+  return {
+    path, kind: 'pricing', nav: 'pricing', noWizard: true, crumbs: [['Pricing', path]],
+    title: title('Pricing: Free and Pro Grant Finder Plans'),
+    description: 'Search grants free. Philanthropy Connect Pro adds unlimited saves, CSV export and unlimited LOI drafts for $99 a year or $9.99 a month.',
+    h1: 'Pricing',
+    lead: 'Finding grants is free. Pro is for teams that apply often.',
+    jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', url: SITE_URL + path, mainEntity: PRICING_FAQ.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }],
+    body: `<div class="pricing">
+    <div class="pro-active-note" id="pro-active-note" hidden>💎 Pro is active in this browser.</div>
+    <div class="billing-toggle js-only" role="group" aria-label="Billing period">
+      <button type="button" data-billing="monthly" aria-pressed="false">Monthly</button>
+      <button type="button" data-billing="annual" aria-pressed="true">Annual <span class="save-badge">1 Month Free</span></button>
+    </div>
+    <div class="plans">
+      <section class="plan" aria-labelledby="plan-free">
+        <h2 id="plan-free">Free Explorer</h2>
+        <p class="plan-price">$0<span>/forever</span></p>
+        <p class="plan-note">No account needed</p>
+        <a class="btn plan-cta" href="/opportunities/">Start searching</a>
+        ${features(['Unlimited voice &amp; keyword search', 'Smart Match', '"Why You Might Match" insights', '"Are You Ready to Apply?" checklists', 'Up to 3 saved grants in My Shortlist', '1 LOI draft per session'])}
+      </section>
+      <section class="plan plan-pro" aria-labelledby="plan-pro">
+        <span class="popular">Most Popular</span>
+        <h2 id="plan-pro">Philanthropy Connect Pro</h2>
+        <div data-period="annual"><p class="plan-price">$99<span>/year</span></p><p class="plan-note"><span class="save-badge">1 Month Free</span> Equivalent to $8.25/mo — Save $20.88/yr</p></div>
+        <div data-period="monthly" hidden><p class="plan-price">$9.99<span>/month</span></p><p class="plan-note">Billed monthly • Cancel anytime</p></div>
+        ${checkout('annual', STRIPE_ANNUAL_URL, 'Get Pro — $99/year')}
+        ${checkout('monthly', STRIPE_MONTHLY_URL, 'Get Pro — $9.99/month', true)}
+        <p class="trust-line">Supports Credit/Debit Card, Apple Pay &amp; Google Pay • Cancel anytime.</p>
+        ${features(['Everything in Free', 'Unlimited My Shortlist saves', 'One-click CSV &amp; Printable Checklist export', 'Unlimited tailored LOI drafts'])}
+      </section>
+    </div>
+    <div class="member-code js-only">
+      <button type="button" class="link-like" id="code-toggle" aria-expanded="false" aria-controls="code-form">Already a Pro member? Enter access code</button>
+      <form id="code-form" hidden>
+        <label class="field-label" for="code-input">Access code</label>
+        <div class="code-row"><input class="field-input" id="code-input" type="text" autocomplete="off" maxlength="80" required><button type="submit" class="btn btn-sm btn-primary">Unlock Pro</button></div>
+        <p class="hint" id="code-result" role="status"></p>
+      </form>
+    </div>
+    <h2 class="search-section-head">Pricing questions</h2>
+    <div class="faq">${PRICING_FAQ.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+    <p class="trust-note">"Your membership keeps core grant discovery free for grassroots nonprofits."<span>In the spirit of Proverbs 3:27</span></p>
+  </div>`
+  }
+}
+
 function notFoundPage() {
   return {
     path: '/404.html', kind: 'page', noindex: true, noWizard: true,
@@ -463,6 +525,6 @@ export function allPages(site) {
     ...site.causes.map(c => causePage(site, c)),
     ...site.open.map(o => opportunityPage(site, o)),
     questionsPage(site), ...Object.keys(CATEGORIES).map(k => categoryPage(site, k)), ...QUESTIONS.map(q => questionPage(site, q)),
-    shortlistPage(), loiPage(site), feedbackPage(), notFoundPage()
+    shortlistPage(), loiPage(site), feedbackPage(), pricingPage(), notFoundPage()
   ]
 }

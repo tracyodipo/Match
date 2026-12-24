@@ -30,6 +30,7 @@ tools on top of that HTML.
 | `/questions/`, `/<category>/<question>/` | Funding questions (`src/lib/content.js`) |
 | `/shortlist/`, `/letter-of-inquiry/` | Applicant tools |
 | `/submit-request/` | Share Feedback or a Testimonial (Netlify Forms) |
+| `/pricing/` | Free and Pro plans |
 
 Cause pages with no open listing or update carry `noindex` and are left out of the
 sitemap until they have something to show.
@@ -41,6 +42,14 @@ sitemap until they have something to show.
 **Rebuilds:** pages are rendered at build time. The browser hides anything that has
 expired since, but search engines see the last build, so rebuild at least weekly (any
 push to `main`, or a Netlify build hook).
+
+## Philanthropy Connect Pro
+
+Settings are in `src/lib/site.js`: the two Stripe Payment Links and the access code hash.
+Each Payment Link must redirect to `https://philanthropyconnect.org/?pro=activated`.
+
+The free limits (3 saved grants, 1 letter per session, no export) are enforced in the
+browser only (`src/lib/pro.js`). They are a gentle gate, not security.
 
 ## Data
 
@@ -74,6 +83,8 @@ Rules:
   alone, so what is not in the data is not claimed.
 
 ## Privacy
+
+Payments happen on Stripe's pages; the site never sees card details.
 
 Shortlists and closed-grant flags stay in the visitor's browser (`localStorage`). The
 letter builder runs entirely in the browser. Report buttons open the visitor's
