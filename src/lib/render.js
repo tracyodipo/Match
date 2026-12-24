@@ -467,7 +467,7 @@ function pricingPage() {
   return {
     path, kind: 'pricing', nav: 'pricing', noWizard: true, crumbs: [['Pricing', path]],
     title: title('Pricing: Free and Pro Grant Finder Plans'),
-    description: 'Search grants free. Philanthropy Connect Pro adds unlimited saves, CSV export, unlimited LOI drafts and new-grant alerts for $99 a year or $9.99 a month.',
+    description: 'Search grants free. Philanthropy Connect Pro adds unlimited saves, CSV export and unlimited LOI drafts for $99 a year or $9.99 a month.',
     h1: 'Pricing',
     lead: 'Finding grants is free. Pro is for teams that apply often.',
     jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', url: SITE_URL + path, mainEntity: PRICING_FAQ.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }],
@@ -493,7 +493,7 @@ function pricingPage() {
         ${checkout('annual', STRIPE_ANNUAL_URL, 'Get Pro — $99/year')}
         ${checkout('monthly', STRIPE_MONTHLY_URL, 'Get Pro — $9.99/month', true)}
         <p class="trust-line">Supports Credit/Debit Card, Apple Pay &amp; Google Pay • Cancel anytime.</p>
-        ${features(['Everything in Free', 'Unlimited My Shortlist saves', 'One-click CSV &amp; Printable Checklist export', 'Unlimited tailored LOI drafts', 'Priority weekly new-grant email alerts'])}
+        ${features(['Everything in Free', 'Unlimited My Shortlist saves', 'One-click CSV &amp; Printable Checklist export', 'Unlimited tailored LOI drafts'])}
       </section>
     </div>
     <div class="member-code js-only">

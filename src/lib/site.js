@@ -10,7 +10,7 @@ export const CONTACT_EMAIL = 'lelandsllc@outlook.com'
 // In Stripe, set BOTH links to redirect after payment to https://philanthropyconnect.org
 // with ?pro=activated on the end, or Pro will not switch on:
 //   https://philanthropyconnect.org/?pro=activated
-export const STRIPE_MONTHLY_URL = '' // $9.99 per month
-export const STRIPE_ANNUAL_URL = ''  // $99 per year
+export const STRIPE_MONTHLY_URL = 'https://buy.stripe.com/9B6fZhfdcgqrczeblf3cc03' // $9.99 per month
+export const STRIPE_ANNUAL_URL = 'https://buy.stripe.com/bJeaEX0iigqr1UAgFz3cc02'  // $99 per year
 // SHA-256 (hex) of the access code you give members. Empty turns access codes off.
 export const PRO_ACCESS_CODE_HASH = ''

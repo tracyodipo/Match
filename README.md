@@ -49,8 +49,7 @@ Settings are in `src/lib/site.js`: the two Stripe Payment Links and the access c
 Each Payment Link must redirect to `https://philanthropyconnect.org/?pro=activated`.
 
 The free limits (3 saved grants, 1 letter per session, no export) are enforced in the
-browser only (`src/lib/pro.js`). They are a gentle gate, not security. There is no
-automatic email alert: Pro alerts have to be sent by hand or by a separate service.
+browser only (`src/lib/pro.js`). They are a gentle gate, not security.
 
 ## Data
 
