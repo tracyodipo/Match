@@ -51,6 +51,12 @@ Each Payment Link must redirect to `https://philanthropyconnect.org/?pro=activat
 The free limits (3 saved grants, 1 letter per session, no export) are enforced in the
 browser only (`src/lib/pro.js`). They are a gentle gate, not security.
 
+## Telling search engines about changes
+
+After a deploy has finished, run `npm run build` and then `npm run indexnow`. It sends the
+sitemap URLs to IndexNow; `npm run indexnow -- /pricing/` sends only the paths you name.
+HTTP 200 or 202 means the list was received. Google does not use IndexNow.
+
 ## Data
 
 | File | Contents |
