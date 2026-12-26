@@ -8,7 +8,7 @@ import {
   EMPTY_FILTERS, STATES, SIZES, applicant, todayISO, parseQuery, isOpen, fmtAmount, fmtDate, hasDate, isRolling,
   whyYouMightMatch, icsFile, toCsv, letterOfInquiry
 } from './lib/core.js'
-import { createSite, card, results, esc } from './lib/render.js'
+import { createSite, card, results, esc, billingUrl } from './lib/render.js'
 import { FREE_SAVES, isPro, activateFromUrl, redeemCode, allowDraft } from './lib/pro.js'
 
 const today = todayISO()
@@ -302,11 +302,34 @@ function upgradePrompt(after, message) {
 }
 
 function showWelcome() {
-  const banner = document.createElement('div')
-  banner.className = 'welcome-banner'
-  banner.setAttribute('role', 'status')
-  banner.innerHTML = '<strong>💎 Welcome to Philanthropy Connect Pro, and thank you!</strong> Unlimited saves, exports and letter drafts are now on in this browser.'
-  content.prepend(banner)
+  const box = document.createElement('section')
+  box.className = 'confirm-card'
+  box.setAttribute('aria-labelledby', 'confirm-title')
+  box.tabIndex = -1
+  box.innerHTML = `<button type="button" class="confirm-close" aria-label="Dismiss">✕</button>
+    <h2 id="confirm-title">Payment Confirmed — Welcome to Philanthropy Connect Pro!</h2>
+    <p>Thank you for supporting Philanthropy Connect. Your Pro features are now unlocked on this browser, and Stripe has emailed your receipt.</p>
+    <ul>${['Unlimited saved grants in My Shortlist', 'One-click CSV &amp; Printable Checklist exports', 'Unlimited tailored LOI drafts', 'Weekly Grant Email Alerts + self-serve Manage Billing anytime'].map(perk => `<li>✅ ${perk}</li>`).join('')}</ul>
+    <div class="confirm-actions"><button type="button" class="btn btn-primary" id="confirm-start">Start Finding Grants</button>
+      <a class="btn" href="${esc(billingUrl)}">Manage Billing</a></div>`
+  box.querySelector('.confirm-close').addEventListener('click', () => box.remove())
+  box.querySelector('#confirm-start').addEventListener('click', () => {
+    box.remove()
+    $('.main').scrollTop = 0
+    $('#global-search').focus()
+  })
+  content.prepend(box)
+  box.focus()
+}
+
+// Shows membership wherever it is mentioned; safe to call again after unlocking
+function syncProUI() {
+  const pro = isPro()
+  $('.pro-badge').hidden = !pro
+  if (page !== 'pricing') return
+  $('#pro-active-note').hidden = !pro
+  $('#checkout-box').hidden = pro
+  $('#current-plan').hidden = !pro
 }
 
 function startPricing() {
@@ -315,8 +338,6 @@ function startPricing() {
     $$('[data-period]').forEach(el => { el.hidden = el.dataset.period !== period })
   }
   $$('[data-billing]').forEach(b => b.addEventListener('click', () => choose(b.dataset.billing)))
-  const showActive = () => { $('#pro-active-note').hidden = !isPro() }
-  showActive()
   const form = $('#code-form')
   $('#code-toggle').addEventListener('click', e => {
     form.hidden = !form.hidden
@@ -327,7 +348,7 @@ function startPricing() {
     e.preventDefault()
     const ok = await redeemCode($('#code-input').value).catch(() => false)
     $('#code-result').textContent = ok ? 'Pro is now active in this browser.' : `That code did not work. Email us at ${CONTACT_EMAIL} for help.`
-    showActive()
+    syncProUI()
   })
 }
 
@@ -521,6 +542,7 @@ function startAbout() {
 startNav()
 startAbout()
 if (activateFromUrl()) showWelcome()
+syncProUI()
 updateShortlistCount()
 startSearch()
 startVoice()

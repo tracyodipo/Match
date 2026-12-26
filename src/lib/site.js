@@ -12,5 +12,8 @@ export const CONTACT_EMAIL = 'lelandsllc@outlook.com'
 //   https://philanthropyconnect.org/?pro=activated
 export const STRIPE_MONTHLY_URL = 'https://buy.stripe.com/9B6fZhfdcgqrczeblf3cc03' // $9.99 per month
 export const STRIPE_ANNUAL_URL = 'https://buy.stripe.com/bJeaEX0iigqr1UAgFz3cc02'  // $99 per year
+// Stripe customer portal login link (Stripe: Settings > Billing > Customer portal), so members can
+// manage or cancel on their own. While empty, "Manage Billing" opens an email to CONTACT_EMAIL.
+export const STRIPE_PORTAL_URL = ''
 // SHA-256 (hex) of the access code you give members. Empty turns access codes off.
 export const PRO_ACCESS_CODE_HASH = '38f4476a24da9c5ccc46651e46611160451abcfc1a17e99c337acecb2a4f0e19'
