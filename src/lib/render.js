@@ -1,5 +1,5 @@
 // HTML rendering shared by the static build and the browser. Returns strings; no DOM, no Node.
-import { SITE_URL, SITE_NAME, CONTACT_EMAIL, STRIPE_MONTHLY_URL, STRIPE_ANNUAL_URL } from './site.js'
+import { SITE_URL, SITE_NAME, CONTACT_EMAIL, STRIPE_MONTHLY_URL, STRIPE_ANNUAL_URL, STRIPE_PORTAL_URL } from './site.js'
 import { CATEGORIES, QUESTIONS } from './content.js'
 import {
   APPLICANTS, SIZES, STATES, fmtAmount, fmtDate, hasDate, isOpen, isRolling, freshness, whyYouMightMatch,
@@ -11,6 +11,8 @@ export function esc(value) {
 }
 
 // Everything the page functions need, derived once from the JSON files
+export const billingUrl = STRIPE_PORTAL_URL || `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Manage my Pro billing')}`
+
 export function createSite({ opportunities, signals, causes }, today) {
   const names = Object.fromEntries(causes.map(c => [c.slug, c.name]))
   const slugs = opportunitySlugs(opportunities)
@@ -172,7 +174,7 @@ function shell(site, page) {
     i === all.length - 1 ? `<li aria-current="page">${esc(text)}</li>` : `<li><a href="${href}">${esc(text)}</a></li>`).join('')}</ol></nav>` : ''
   return `<div id="app" class="visible">
   <nav class="sidebar sidebar-rel" id="sidebar" aria-label="Main">
-    <div class="sidebar-top"><a class="sidebar-brand" href="/">Philanthropy<span>Connect</span></a></div>
+    <div class="sidebar-top"><a class="sidebar-brand" href="/">Philanthropy<span>Connect</span></a><span class="pro-badge" hidden>💎 Pro Active</span></div>
     <button type="button" class="sidebar-toggle" id="sidebar-toggle" title="Toggle sidebar" aria-label="Toggle sidebar">⟨</button>
     ${nav}
     <div class="sidebar-footer"><a class="sidebar-contact" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></div>
@@ -452,7 +454,7 @@ function feedbackPage() {
 }
 
 const PRICING_FAQ = [
-  ['Can I cancel anytime?', `Yes. Pro has no long-term contract. Email us at ${CONTACT_EMAIL} and we will cancel your subscription so you are not billed again.`],
+  ['Can I cancel anytime?', `Yes. Pro has no long-term contract. ${STRIPE_PORTAL_URL ? 'Use Manage Billing, shown on this page once Pro is active, or email' : 'Email'} us at ${CONTACT_EMAIL} and we will cancel your subscription so you are not billed again.`],
   ['Can my nonprofit team share a Pro membership?', `Pro is turned on in one browser at a time, and saved grants stay on that device. If your team needs it on another computer, email us at ${CONTACT_EMAIL}.`],
   ['How are new grants verified?', "Each listing is checked against the funder's own page or official notice before it is added, and shows the month it was last checked. We aim to re-check listings twice a month. Always confirm dates and eligibility with the funder."],
   ['What can I use for free?', 'Voice and keyword search, Smart Match, "Why You Might Match" insights, "Are You Ready to Apply?" checklists, up to 3 saved grants and 1 letter of inquiry draft per session. No account is needed.']
@@ -490,9 +492,15 @@ function pricingPage() {
         <h2 id="plan-pro">Philanthropy Connect Pro</h2>
         <div data-period="annual"><p class="plan-price">$99<span>/year</span></p><p class="plan-note"><span class="save-badge">1 Month Free</span> Equivalent to $8.25/mo — Save $20.88/yr</p></div>
         <div data-period="monthly" hidden><p class="plan-price">$9.99<span>/month</span></p><p class="plan-note">Billed monthly • Cancel anytime</p></div>
+        <div id="checkout-box">
         ${checkout('annual', STRIPE_ANNUAL_URL, 'Get Pro — $99/year')}
         ${checkout('monthly', STRIPE_MONTHLY_URL, 'Get Pro — $9.99/month', true)}
         <p class="trust-line">Supports Credit/Debit Card, Apple Pay &amp; Google Pay • Cancel anytime.</p>
+        </div>
+        <div id="current-plan" hidden>
+          <button type="button" class="btn btn-primary plan-cta" disabled>✓ Current Plan (Pro Active)</button>
+          <p class="trust-line"><a href="${esc(billingUrl)}">Manage Billing</a></p>
+        </div>
         ${features(['Everything in Free', 'Unlimited My Shortlist saves', 'One-click CSV &amp; Printable Checklist export', 'Unlimited tailored LOI drafts'])}
       </section>
     </div>
