@@ -309,7 +309,7 @@ function showWelcome() {
   box.innerHTML = `<button type="button" class="confirm-close" aria-label="Dismiss">✕</button>
     <h2 id="confirm-title">Payment Confirmed — Welcome to Philanthropy Connect Pro!</h2>
     <p>Thank you for supporting Philanthropy Connect. Your Pro features are now unlocked on this browser, and Stripe has emailed your receipt.</p>
-    <ul>${['Unlimited saved grants in My Shortlist', 'One-click CSV &amp; Printable Checklist exports', 'Unlimited tailored LOI drafts', 'Weekly Grant Email Alerts + self-serve Manage Billing anytime'].map(perk => `<li>✅ ${perk}</li>`).join('')}</ul>
+    <ul>${['Unlimited saved grants in My Shortlist', 'One-click CSV &amp; Printable Checklist exports', 'Unlimited tailored LOI drafts', 'Self-serve Manage Billing anytime'].map(perk => `<li>✅ ${perk}</li>`).join('')}</ul>
     <div class="confirm-actions"><button type="button" class="btn btn-primary" id="confirm-start">Start Finding Grants</button>
       <a class="btn" href="${esc(billingUrl)}">Manage Billing</a></div>`
   box.querySelector('.confirm-close').addEventListener('click', () => box.remove())
