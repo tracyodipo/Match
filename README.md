@@ -46,7 +46,8 @@ push to `main`, or a Netlify build hook).
 ## Philanthropy Connect Pro
 
 Settings are in `src/lib/site.js`: the two Stripe Payment Links and the access code hash.
-Each Payment Link must redirect to `https://philanthropyconnect.org/?pro=activated`.
+Each Payment Link must redirect to `https://philanthropyconnect.org/?pro=activated`. Set
+`STRIPE_PORTAL_URL` to the Stripe customer portal login link so members can manage billing.
 
 The free limits (3 saved grants, 1 letter per session, no export) are enforced in the
 browser only (`src/lib/pro.js`). They are a gentle gate, not security.
