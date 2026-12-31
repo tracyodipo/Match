@@ -261,7 +261,10 @@ function homePage(site) {
     <p><a class="btn btn-primary" href="/opportunities/">See all open opportunities</a></p>
     <h2 class="search-section-head">Causes with open funding</h2>
     <ul class="chip-list">${funded.map(c => `<li><a class="donor-chip" href="${causePath(c.slug)}">${esc(c.name)}</a></li>`).join('')}</ul>
-    <h2 class="search-section-head">Common funding questions</h2>${questionLinks(QUESTIONS.filter(q => ['individual-or-startup-without-501c3', 'what-is-a-fiscal-sponsor', 'letter-of-inquiry', 'find-local-funders', 'mental-health-and-neurodevelopmental-research'].includes(q.slug)))}
+    <h2 class="search-section-head">Browse funding questions by topic</h2>
+    <ul class="chip-list">${Object.entries(CATEGORIES).map(([key, c]) => `<li><a class="donor-chip" href="/${key}/">${esc(c.title)}</a></li>`).join('')}</ul>
+    <h2 class="search-section-head">Common funding questions</h2>${questionLinks(QUESTIONS.filter(q => ['individual-or-startup-without-501c3', 'what-is-a-fiscal-sponsor', 'letter-of-inquiry', 'find-local-funders', 'mental-health-and-neurodevelopmental-research', 'california-nonprofit-grants', 'matching-grants-no-match', 'unsolicited-loi-foundations'].includes(q.slug)))}
+    <p><a href="/questions/">See all ${QUESTIONS.length} funding questions</a></p>
     ${feedbackForm({ hidden: true })}`
   }
 }
@@ -348,7 +351,7 @@ function questionsPage(site) {
     title: title('Funding Questions Nonprofits and Researchers Ask'),
     description: 'Clear answers on grant eligibility, fiscal sponsorship, letters of inquiry, budgets, causes and international funding.',
     h1: 'Funding Questions',
-    body: Object.entries(CATEGORIES).map(([key, c]) => `<h2 class="search-section-head"><a href="/${key}/">${esc(c.title)}</a></h2>${questionLinks(QUESTIONS.filter(q => q.category === key))}`).join('')
+    body: `<ul class="chip-list">${Object.entries(CATEGORIES).map(([key, c]) => `<li><a class="donor-chip" href="/${key}/">${esc(c.title)}</a></li>`).join('')}</ul>` + Object.entries(CATEGORIES).map(([key, c]) => `<h2 class="search-section-head"><a href="/${key}/">${esc(c.title)}</a></h2>${questionLinks(QUESTIONS.filter(q => q.category === key))}`).join('')
   }
 }
 
@@ -362,10 +365,14 @@ function categoryPage(site, key) {
 }
 
 // Listings shown under an answer
+const NO_MATCH = /no (match|matching|cost[- ]shar)/i
 export function topicListings(site, topic) {
   if (topic.causes) return { matches: site.open.filter(o => topic.causes.includes(o.cause)), confirm: [] }
+  if (topic.noMatch) return { matches: site.open.filter(o => NO_MATCH.test(o.desc)).slice(0, 4), confirm: [] }
   const r = filterOpportunities(site.opportunities, { who: topic.who, place: topic.place }, site.today)
-  return { matches: r.matches.slice(0, 4), confirm: r.matches.length ? [] : r.confirm.slice(0, 4) }
+  // A preferred cause goes first; the sort is stable, so deadline order is kept otherwise
+  const matches = [...r.matches].sort((a, b) => (b.cause === topic.prefer) - (a.cause === topic.prefer))
+  return { matches: matches.slice(0, 4), confirm: r.matches.length ? [] : r.confirm.slice(0, 4) }
 }
 
 function questionPage(site, q) {
@@ -383,6 +390,7 @@ function questionPage(site, q) {
     jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', url: SITE_URL + path, mainEntity: [{ '@type': 'Question', name: q.question, acceptedAnswer: { '@type': 'Answer', text: textOf(q) } }] }],
     body: `<div class="answer">${bodyHtml}${q.slug === 'letter-of-inquiry' ? '<p><a class="btn btn-primary" href="/letter-of-inquiry/">Open the LOI tool</a></p>' : ''}</div>
     ${q.fiscalSponsorNote ? `<aside class="callout"><strong>Applying as an individual?</strong> Most listings here require an eligible organization, so you would usually need a <a href="/eligibility-and-requirements/what-is-a-fiscal-sponsor/">fiscal sponsor</a>. Check each program's rules, because some do not accept sponsored applications.</aside>` : ''}
+    ${q.pro ? '<aside class="callout">Need help drafting your Letter of Inquiry or exporting a custom shortlist? <a href="/pricing/">Upgrade to Philanthropy Connect Pro</a>.</aside>' : ''}
     ${matches.length ? `<h2 class="search-section-head">Matching funding open now</h2>${list(matches)}` : ''}
     ${confirm.length ? `<h2 class="search-section-head">Confirm eligibility first</h2><p class="hint">No listing states that it accepts your applicant type. These are open to 501(c)(3)s or do not say: ask the funder.</p>${list(confirm)}` : ''}
     ${!matches.length && !confirm.length ? '<p class="hint">No matching listing is open right now. <a href="/opportunities/">See all open opportunities</a>.</p>' : ''}
