@@ -254,7 +254,7 @@ function homePage(site) {
       { '@context': 'https://schema.org', '@type': 'Organization', name: SITE_NAME, url: SITE_URL + '/', email: CONTACT_EMAIL }],
     body: `<div class="stats-strip">
       <div class="stat-card"><div class="stat-num green">${site.open.length}</div><div class="stat-label">Open opportunities</div></div>
-      <div class="stat-card"><div class="stat-num amber">${site.open.filter(hasDate).length}</div><div class="stat-label">Open Deadlines</div></div>
+      <div class="stat-card"><div class="stat-num amber">${site.open.filter(hasDate).length}</div><div class="stat-label">With a closing date</div></div>
       <div class="stat-card"><div class="stat-num green">${site.open.filter(isRolling).length}</div><div class="stat-label">Rolling</div></div>
       <div class="stat-card"><div class="stat-num">${funded.length}</div><div class="stat-label">Cause areas funded</div></div></div>
     <h2 class="search-section-head">Closing soonest</h2>${cardList(site, soon.slice(0, 4))}
