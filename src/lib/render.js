@@ -456,7 +456,7 @@ function feedbackPage() {
 const PRICING_FAQ = [
   ['What are the cancellation and refund terms?', `Pro Annual and Corporate & Team plans are covered by a 7-day money-back guarantee from your initial purchase: email us at ${CONTACT_EMAIL} within 7 days for a full refund. After 7 days, canceling stops future automatic renewals and keeps access active until the year ends. Pro Monthly is non-refundable for the current month, and canceling via Manage Billing stops future renewals immediately. Manage Billing is shown on this page once Pro is active.`],
   ['How do Corporate & Team plans work?', `One annual purchase covers 1 to 5 team members. After checkout, email us at ${CONTACT_EMAIL} for your shared team access code. Each colleague enters it on this page to turn on Pro in their own browser, and saved grants stay on each person's device. Need more than 5 seats? Email us. Organizations with 10 or more seats can request a custom bundle.`],
-  ['How are new grants verified?', "Each listing is checked against the funder's own page or official notice before it is added, and shows the month it was last checked. We aim to re-check listings twice a month. Always confirm dates and eligibility with the funder."],
+  ['How are new grants verified?', "Each listing is checked against the funder's own page or official notice before it is added, and shows the month it was last checked. We aim to re-check listings every week. Always confirm dates and eligibility with the funder."],
   ['What can I use for free?', 'Voice and keyword search, Smart Match, "Why You Might Match" insights, "Are You Ready to Apply?" checklists, up to 3 saved grants and 1 letter of inquiry draft per session. No account is needed.']
 ]
 const checkout = (period, url, label, hidden) => url
