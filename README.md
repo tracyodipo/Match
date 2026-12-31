@@ -45,7 +45,7 @@ push to `main`, or a Netlify build hook).
 
 ## Philanthropy Connect Pro
 
-Settings are in `src/lib/site.js`: the two Stripe Payment Links and the access code hash.
+Settings are in `src/lib/site.js`: the Stripe Payment Links (monthly, annual, team) and the access code hash.
 Each Payment Link must redirect to `https://philanthropyconnect.org/?pro=activated`. Set
 `STRIPE_PORTAL_URL` to the Stripe customer portal login link so members can manage billing.
 

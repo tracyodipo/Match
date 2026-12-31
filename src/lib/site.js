@@ -7,11 +7,13 @@ export const CONTACT_EMAIL = 'lelandsllc@outlook.com'
 // ─── Philanthropy Connect Pro ────────────────────────────────────────────────
 // Paste the Stripe Payment Links here (https://buy.stripe.com/...). While one is empty,
 // its button on /pricing/ reads "Checkout opening soon".
-// In Stripe, set BOTH links to redirect after payment to https://philanthropyconnect.org
+// In Stripe, set EVERY link to redirect after payment to https://philanthropyconnect.org
 // with ?pro=activated on the end, or Pro will not switch on:
 //   https://philanthropyconnect.org/?pro=activated
 export const STRIPE_MONTHLY_URL = 'https://buy.stripe.com/9B6fZhfdcgqrczeblf3cc03' // $9.99 per month
 export const STRIPE_ANNUAL_URL = 'https://buy.stripe.com/bJeaEX0iigqr1UAgFz3cc02'  // $99 per year
+// Corporate & Team, $249 per year. While empty, its button on /pricing/ opens an email to CONTACT_EMAIL.
+export const STRIPE_TEAM_ANNUAL_URL = 'https://buy.stripe.com/00wcN5d54b67fLq2OJ3cc06'
 // Stripe customer portal login link (Stripe: Settings > Billing > Customer portal), so members can
 // manage or cancel on their own. While empty, "Manage Billing" opens an email to CONTACT_EMAIL.
 export const STRIPE_PORTAL_URL = 'https://billing.stripe.com/p/login/5kQ14nc102zB42I2OJ3cc00'

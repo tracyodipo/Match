@@ -1,5 +1,5 @@
 // HTML rendering shared by the static build and the browser. Returns strings; no DOM, no Node.
-import { SITE_URL, SITE_NAME, CONTACT_EMAIL, STRIPE_MONTHLY_URL, STRIPE_ANNUAL_URL, STRIPE_PORTAL_URL } from './site.js'
+import { SITE_URL, SITE_NAME, CONTACT_EMAIL, STRIPE_MONTHLY_URL, STRIPE_ANNUAL_URL, STRIPE_TEAM_ANNUAL_URL, STRIPE_PORTAL_URL } from './site.js'
 import { CATEGORIES, QUESTIONS } from './content.js'
 import {
   APPLICANTS, SIZES, STATES, fmtAmount, fmtDate, hasDate, isOpen, isRolling, freshness, whyYouMightMatch,
@@ -454,14 +454,18 @@ function feedbackPage() {
 }
 
 const PRICING_FAQ = [
-  ['Can I cancel anytime?', `Yes. Pro has no long-term contract. ${STRIPE_PORTAL_URL ? 'Use Manage Billing, shown on this page once Pro is active, or email' : 'Email'} us at ${CONTACT_EMAIL} and we will cancel your subscription so you are not billed again.`],
-  ['Can my nonprofit team share a Pro membership?', `Pro is turned on in one browser at a time, and saved grants stay on that device. If your team needs it on another computer, email us at ${CONTACT_EMAIL}.`],
+  ['What are the cancellation and refund terms?', `Pro Annual and Corporate & Team plans are covered by a 7-day money-back guarantee from your initial purchase: email us at ${CONTACT_EMAIL} within 7 days for a full refund. After 7 days, canceling stops future automatic renewals and keeps access active until the year ends. Pro Monthly is non-refundable for the current month, and canceling via Manage Billing stops future renewals immediately. Manage Billing is shown on this page once Pro is active.`],
+  ['How do Corporate & Team plans work?', `One annual purchase covers 1 to 5 team members. After checkout, email us at ${CONTACT_EMAIL} for your shared team access code. Each colleague enters it on this page to turn on Pro in their own browser, and saved grants stay on each person's device. Need more than 5 seats? Email us. Organizations with 10 or more seats can request a custom bundle.`],
   ['How are new grants verified?', "Each listing is checked against the funder's own page or official notice before it is added, and shows the month it was last checked. We aim to re-check listings twice a month. Always confirm dates and eligibility with the funder."],
   ['What can I use for free?', 'Voice and keyword search, Smart Match, "Why You Might Match" insights, "Are You Ready to Apply?" checklists, up to 3 saved grants and 1 letter of inquiry draft per session. No account is needed.']
 ]
 const checkout = (period, url, label, hidden) => url
   ? `<a class="btn btn-primary plan-cta" data-period="${period}" href="${esc(url)}"${hidden ? ' hidden' : ''}>${label}</a>`
   : `<button type="button" class="btn btn-primary plan-cta" data-period="${period}" disabled${hidden ? ' hidden' : ''}>Checkout opening soon</button>`
+const mail = subject => `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`
+const teamCheckout = () => STRIPE_TEAM_ANNUAL_URL
+  ? `<a class="btn btn-primary plan-cta" href="${esc(STRIPE_TEAM_ANNUAL_URL)}">Get Team — $249/year</a>`
+  : `<a class="btn btn-primary plan-cta" href="${esc(mail('Corporate & Team plan'))}">Email us to set up your team</a>`
 const features = list => `<ul class="plan-features">${list.map(f => `<li>${f}</li>`).join('')}</ul>`
 
 function pricingPage() {
@@ -469,7 +473,7 @@ function pricingPage() {
   return {
     path, kind: 'pricing', nav: 'pricing', noWizard: true, crumbs: [['Pricing', path]],
     title: title('Pricing: Free and Pro Grant Finder Plans'),
-    description: 'Search grants free. Philanthropy Connect Pro adds unlimited saves, CSV export and unlimited LOI drafts for $99 a year or $9.99 a month.',
+    description: 'Search grants free. Pro is $99 a year or $9.99 a month, and a Corporate & Team plan covers up to 5 people for $249 a year.',
     h1: 'Pricing',
     lead: 'Finding grants is free. Pro is for teams that apply often.',
     jsonld: [{ '@context': 'https://schema.org', '@type': 'FAQPage', url: SITE_URL + path, mainEntity: PRICING_FAQ.map(([name, text]) => ({ '@type': 'Question', name, acceptedAnswer: { '@type': 'Answer', text } })) }],
@@ -477,7 +481,7 @@ function pricingPage() {
     <div class="pro-active-note" id="pro-active-note" hidden>💎 Pro is active in this browser.</div>
     <div class="billing-toggle js-only" role="group" aria-label="Billing period">
       <button type="button" data-billing="monthly" aria-pressed="false">Monthly</button>
-      <button type="button" data-billing="annual" aria-pressed="true">Annual <span class="save-badge">1 Month Free</span></button>
+      <button type="button" data-billing="annual" aria-pressed="true">Annual</button>
     </div>
     <div class="plans">
       <section class="plan" aria-labelledby="plan-free">
@@ -488,10 +492,11 @@ function pricingPage() {
         ${features(['Unlimited voice &amp; keyword search', 'Smart Match', '"Why You Might Match" insights', '"Are You Ready to Apply?" checklists', 'Up to 3 saved grants in My Shortlist', '1 LOI draft per session'])}
       </section>
       <section class="plan plan-pro" aria-labelledby="plan-pro">
-        <span class="popular">Most Popular</span>
+        <span class="popular" data-period="annual">Most Popular</span>
         <h2 id="plan-pro">Philanthropy Connect Pro</h2>
-        <div data-period="annual"><p class="plan-price">$99<span>/year</span></p><p class="plan-note"><span class="save-badge">1 Month Free</span> Equivalent to $8.25/mo — Save $20.88/yr</p></div>
-        <div data-period="monthly" hidden><p class="plan-price">$9.99<span>/month</span></p><p class="plan-note">Billed monthly • Cancel anytime</p></div>
+        <div data-period="annual"><p class="plan-price">$99<span>/year</span></p><p class="plan-note">Equivalent to $8.25/mo — Save $20.88/yr</p>
+          <div class="guarantee"><span class="guarantee-badge">7-Day Money-Back Guarantee</span><p>Try Pro Annual risk-free for 7 days. If it's not the right fit, email us within 7 days of purchase for a full refund. After 7 days, canceling via Manage Billing stops future automatic renewals while keeping your access through the end of the annual period.</p></div></div>
+        <div data-period="monthly" hidden><p class="plan-price">$9.99<span>/month</span></p><p class="plan-note">Billed monthly • Non-refundable • Canceling stops future automatic renewals</p></div>
         <div id="checkout-box">
         ${checkout('annual', STRIPE_ANNUAL_URL, 'Get Pro — $99/year')}
         ${checkout('monthly', STRIPE_MONTHLY_URL, 'Get Pro — $9.99/month', true)}
@@ -502,6 +507,15 @@ function pricingPage() {
           <p class="trust-line"><a href="${esc(billingUrl)}">Manage Billing</a></p>
         </div>
         ${features(['Everything in Free', 'Unlimited My Shortlist saves', 'One-click CSV &amp; Printable Checklist export', 'Unlimited tailored LOI drafts'])}
+      </section>
+      <section class="plan" aria-labelledby="plan-team">
+        <span class="popular team">Best for Teams</span>
+        <h2 id="plan-team">Corporate &amp; Team</h2>
+        <p class="plan-price">$249<span>/year</span></p>
+        <p class="plan-note">Up to 5 team members • Save 50% per seat</p>
+        ${teamCheckout()}
+        <p class="trust-line"><a href="${esc(mail('Custom team quote (10+ seats)'))}">Need 10+ seats? Request a custom team quote</a></p>
+        ${features(['Everything in Philanthropy Connect Pro for up to 5 colleagues', 'Shared team access code', 'Consolidated annual billing receipt for accounting', '7-Day Money-Back Guarantee'])}
       </section>
     </div>
     <div class="member-code js-only">
